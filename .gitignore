@@ -1,0 +1,10 @@
+node_modules/
+.env
+test-results/
+mobilewright-report/
+blob-report/
+apps/*.apk
+apps/*.aab
+.DS_Store
+apps/*.app/
+apps/*.app.zip

@@ -1,0 +1,33 @@
+{
+  "name": "mobile-tests",
+  "version": "1.0.0",
+  "description": "Android + iOS UI automation with Mobilewright",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "emulator": "bash scripts/start-emulator.sh",
+    "simulator": "bash scripts/start-simulator.sh",
+    "boot": "npm run emulator && npm run simulator",
+    "apk:info": "bash scripts/apk-info.sh",
+    "apk:install": "bash scripts/install-apk.sh",
+    "devices": "mobilewright devices",
+    "doctor": "mobilewright doctor",
+    "inspect": "mobilewright inspect",
+    "codegen": "mobilewright codegen",
+    "test": "npm run boot && mobilewright test",
+    "test:android": "npm run emulator && mobilewright test --project=android",
+    "test:ios": "npm run simulator && mobilewright test --project=ios",
+    "test:smoke": "npm run boot && mobilewright test tests/smoke",
+    "test:e2e": "npm run boot && mobilewright test tests/e2e",
+    "report": "mobilewright show-report",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@mobilewright/test": "^1.0.1",
+    "mobilewright": "^1.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  }
+}
