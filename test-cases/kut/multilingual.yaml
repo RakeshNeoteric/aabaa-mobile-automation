@@ -1,0 +1,43 @@
+# Multilingual / localisation cases. Each case runs once per language (en, hi, te, ta, kn, ml, bn)
+# through one parameterised script; the language is part of the run (Playwright project android-<lang>).
+# Expected texts come from the app's own .arb files via src/l10n (t(key, lang)).
+module: Multilingual
+epic: L10N
+app: KUT
+sheet: Multilingual
+stories:
+  - id: US-1.1
+    title: Choose the app language
+    acceptance: The user can choose any of the 7 languages and the app shows its screens in that language.
+  - id: US-10.4
+    title: Change language later
+    acceptance: The user can change the language from the menu; it is applied everywhere and remembered.
+
+cases:
+  - &l10n
+    id: TC-L.01
+    story: US-1.1
+    type: Positive
+    priority: P1
+    language: all 7
+    scenario: First-launch language selection
+    description: Picking a language on first launch shows the following screens in that language.
+    preconditions: App data cleared (first launch).
+    data: Language name as shown in the grid
+    steps: [Tap the language, Tap Apply, Check login / OTP screen texts]
+    expected: Login header, "Get OTP", OTP header and "Verify OTP" match the .arb text of that language.
+    status: Ready
+    automation: ''
+  - { <<: *l10n, id: TC-L.02, story: US-10.4, scenario: Switch language from the menu, description: Change language while logged in., preconditions: Main test account logged in., steps: [☰ → Language, Pick the language, Apply, Check Home tabs / Tuds texts], expected: 'Tabs, Tuds home and menu texts match the .arb text of that language.' }
+  - { <<: *l10n, id: TC-L.03, story: US-10.4, scenario: Language kept after restart, description: Restart keeps the chosen language., preconditions: Language switched (TC-L.02)., steps: [Kill and relaunch the app], expected: Home shows the same language. }
+  - { <<: *l10n, id: TC-L.04, story: US-10.4, priority: P2, scenario: Language after logout and login, description: Logout → login with the same account., preconditions: Language switched., steps: [Logout, Login with the main account], expected: To be confirmed whether the language is kept (device setting) or reset. Record actual behaviour first. }
+  - { <<: *l10n, id: TC-L.05, story: US-1.1, priority: P2, type: Negative, scenario: Validation messages translated, description: Validation shown in the chosen language., preconditions: Language chosen; on a form., steps: [Trigger "Please enter a valid OTP" / terms error], expected: 'Message equals the .arb text of that language (only for messages exposed to automation, see D-02).' }
+  - { <<: *l10n, id: TC-L.06, story: US-10.4, priority: P2, scenario: Backend messages translated, description: Toasts that come from the server are in the chosen language., preconditions: Language chosen., steps: [Request OTP], expected: '"OTP sent successfully" toast in the chosen language (backend uses Accept-Language).' }
+  - { <<: *l10n, id: TC-L.07, story: US-10.4, priority: P2, type: Edge, scenario: Multilingual input, description: 'Names typed in Indian scripts are kept as typed.', preconditions: On a free-text field (e.g. house landmark)., data: 'తెలుగు ఇల్లు, हिंदी घर, தமிழ் வீடு', steps: [Type the text, Read the field back], expected: Value equals the typed text (no filtering or corruption). Saving to the server only in a run that creates data. }
+  - { <<: *l10n, id: TC-L.08, story: US-10.4, priority: P3, type: Edge, scenario: Text fits on screen, description: Long translations don't clip or overflow., preconditions: Language chosen., steps: [Visit login, OTP, Home, Tuds, menu; screenshot each], expected: No text element extends beyond the screen width; screenshots attached per language. }
+  - { <<: *l10n, id: TC-L.09, story: US-10.4, priority: P2, type: Negative, scenario: No English left on translated screens, description: Untranslated text check., preconditions: Non-English language chosen., steps: [Visit key screens, Compare visible texts with English .arb values], expected: 'No visible text equals an English string, except keys known to be missing (D-11) or hardcoded (D-12), which are reported.' }
+  - { <<: *l10n, id: TC-L.10, story: US-10.4, priority: P3, scenario: Number and currency format, description: ₹ amounts and dates on slot rules / Kutcom preview., preconditions: Language chosen., steps: [Open slot rules, Open a Kutcom preview], expected: '"₹250" and dates are shown correctly for the language.' }
+  - { <<: *l10n, id: TC-L.11, story: US-10.4, priority: P1, scenario: Switching language keeps user data and session, description: Language change must not log out or lose data., preconditions: Main test account logged in., steps: [Switch language, Check the Kutcom name, profile name, still logged in], expected: Same Kutcom and profile; no login screen. }
+  - { <<: *l10n, id: TC-L.12, story: US-1.1, priority: P2, scenario: Static translation coverage, description: Missing / identical-to-English keys per language from the .arb files., preconditions: None (no device needed)., steps: [Compare each .arb with app_en.arb], expected: 0 missing keys. Today 101–103 missing per language (D-11). }
+  - { <<: *l10n, id: TC-L.13, story: US-10.4, priority: P3, scenario: Notifications in the chosen language, description: Push notification text language., preconditions: A second actor triggers a notification., steps: [Receive a notification], expected: Notification in the chosen language., status: Blocked, blockedReason: Needs a second actor to trigger notifications. }
+  - { <<: *l10n, id: TC-L.14, story: US-1.1, priority: P3, scenario: Right-to-left layout, description: RTL support., preconditions: '-', steps: ['-'], expected: Not applicable. No RTL language is supported., status: Blocked, blockedReason: 'Not applicable: no RTL language in the app.' }

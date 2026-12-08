@@ -9,5 +9,5 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["mobilewright.config.ts", "config/**/*.ts", "tests/**/*.ts"]
+  "include": ["mobilewright.config.ts", "config/**/*.ts", "tests/**/*.ts", "src/**/*.ts", "test-data/**/*.ts", "scripts/**/*.ts"]
 }

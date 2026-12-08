@@ -1,0 +1,45 @@
+# Epic 2: create a Kutcom. Uses a NEW user per run (creating uses a free slot), so the main
+# test account's slots are never used. One end-to-end script with a step per case.
+module: Create Kutcom
+epic: E2
+app: KUT
+stories:
+  - { id: US-2.1, title: Read the slot rules, acceptance: '3 free slots, paid from the 4th (₹250 per annum); I Understand → location.' }
+  - { id: US-2.2, title: Pick the location, acceptance: 'Map centres on GPS; search; Confirm → nearby screen.' }
+  - { id: US-2.3, title: Start a new Kutcom, acceptance: 'Create a New Kutcom → Kutcom Advisory → OK → Add Kutcom Details.' }
+  - { id: US-2.4, title: Enter Kutcom details, acceptance: 'Avatar, name, type (Street/Gated) and location required.' }
+  - { id: US-2.5, title: Enter house details, acceptance: 'House number required; unique in the Kutcom.' }
+  - { id: US-2.6, title: Invite neighbours, acceptance: 'At least two neighbours.' }
+  - { id: US-2.7, title: Add Tuds (optional), acceptance: 'Select contacts or none → Confirm → Welcome.' }
+  - { id: US-2.8, title: Welcome, acceptance: 'Welcome lists invitees and Tuds → Continue → Kutcom home.' }
+  - { id: US-2.9, title: Buy a paid slot, acceptance: '4th Kutcom needs a paid slot via Razorpay.' }
+
+cases:
+  - &e2
+    creates: true
+    id: TC-2.1.01
+    story: US-2.1
+    type: Positive
+    priority: P1
+    scenario: Slot rules
+    description: Slot rules content.
+    preconditions: New user (no Kutcom), tutorial done.
+    data: '-'
+    steps: [Tuds → Create/Join Kutcom]
+    expected: '"Before You Create/Join A Kutcom", "3 Free Kutcom Slots", "Paid Kutcom Slots", "₹250 per annum"; I Understand → location.'
+    status: Ready
+    automation: tests/kut/epic-2-create-kutcom/us-2.1-to-2.8-create-kutcom.test.ts
+  - { <<: *e2, id: TC-2.2.01, story: US-2.2, scenario: Location from GPS, description: Map shows the GPS address., data: GPS Hyderabad, steps: [Wait for the map, Confirm], expected: Hyderabad address and Search field; Confirm → nearby screen. }
+  - { <<: *e2, id: TC-2.3.01, story: US-2.3, scenario: Create a New Kutcom → advisory, description: Advisory dialog., steps: [Tap Create a New Kutcom, OK], expected: '"Kutcom Advisory" → "Add Kutcom Details".' }
+  - { <<: *e2, id: TC-2.4.01, story: US-2.4, type: Negative, scenario: Empty details, description: Next with nothing filled., steps: [Tap Next], expected: '"Please upload a Kutcom picture to continue." and "Please select type of Kutcom"; stays on step.' }
+  - { <<: *e2, id: TC-2.4.02, story: US-2.4, scenario: Gated Kutcom details, description: Avatar, name, Gated, gate location, address., data: 'QA <random> Residency; gallery image', steps: [Upload avatar from gallery, Type name, Tap Gated, Set gate location on map, Type address, Next], expected: '"Add House Details".' }
+  - { <<: *e2, id: TC-2.4.03, story: US-2.4, priority: P2, scenario: Street Kutcom details, description: Street type with start and end points., steps: [Tap Street, Set start/end points, Next], expected: '"Add House Details".', status: Manual, automation: '' }
+  - { <<: *e2, id: TC-2.5.01, story: US-2.5, type: Negative, scenario: Empty house number, description: Next with no house number., steps: [Tap Next], expected: Stays on Add House Details ("House number is required", hidden D-02). }
+  - { <<: *e2, id: TC-2.5.02, story: US-2.5, scenario: House number, description: Valid house number., data: 12A, steps: [Type 12A, Next], expected: Invite Neighbours screen. }
+  - { <<: *e2, id: TC-2.6.01, story: US-2.6, type: Negative, scenario: Fewer than 2 neighbours, description: 0 then 1 neighbour., data: QA Neighbour Anil, steps: [Invite with none, Select Anil, Invite], expected: '"Please add at least two neighbours." both times.' }
+  - { <<: *e2, id: TC-2.6.02, story: US-2.6, scenario: Two neighbours, description: Invite two contacts., data: 'QA Neighbour Anil, QA Neighbour Bhavna', steps: [Select Bhavna too, Invite Neighbours], expected: '"Add Tuds (Optional)".' }
+  - { <<: *e2, id: TC-2.7.01, story: US-2.7, scenario: Add two Tuds, description: Optional Tuds., data: 'QA Tud Plumber, QA Tud Electrician', steps: [Select both, Confirm], expected: Welcome screen. }
+  - { <<: *e2, id: TC-2.7.02, story: US-2.7, priority: P2, scenario: Skip Tuds, description: Confirm with no Tuds selected., steps: [Confirm], expected: Welcome screen without a Tuds section., status: Manual, automation: '' }
+  - { <<: *e2, id: TC-2.8.01, story: US-2.8, scenario: Welcome summary, description: Welcome content., steps: [Look at Welcome], expected: '"Welcome to", "<name> Kutcom", invitees and Tuds listed; Continue.' }
+  - { <<: *e2, id: TC-2.8.02, story: US-2.8, scenario: Lands on the new Kutcom, description: After Continue., steps: [Tap Continue], expected: Kutcom home with the name in the header and the invite cards. }
+  - { <<: *e2, id: TC-2.9.01, story: US-2.9, priority: P2, scenario: Paid slot purchase, description: 4th Kutcom via Razorpay test mode., preconditions: A user with 3 Kutcoms; Razorpay test mode on dev., steps: [Buy Kutcom slot, Pay with a test card], expected: Success; slot usable., status: Blocked, blockedReason: 'Needs a user with 3 Kutcoms and confirmation that dev uses Razorpay test mode.', automation: '' }

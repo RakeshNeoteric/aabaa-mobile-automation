@@ -1,4 +1,4 @@
-import { test, expect } from '../fixtures';
+import { test, expect } from '../../../src/fixtures';
 
 /**
  * Works for any APK, no app-specific locators needed.

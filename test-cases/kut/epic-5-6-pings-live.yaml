@@ -1,0 +1,64 @@
+# Epic 5 (Ping a Tud) and Epic 6 (Live service). All need a Tud on the TUD app; Epic 6 also needs the
+# Tud to enter the Kutcom live. Marked Blocked until a Tud account / TUD app testing is in scope.
+module: Pings & Live Service
+epic: E5-E6
+app: KUT
+stories:
+  - { id: US-5.1, title: Send an Active Ping, acceptance: 'Active tab → "ActivePing" dialog → Confirm highlights Active; Back changes nothing.' }
+  - { id: US-5.2, title: Send a Passive Ping, acceptance: 'Passive tab → "Passive Ping" dialog → Confirm highlights Passive.' }
+  - { id: US-5.3, title: Switch ping type, acceptance: 'With one type set, tapping the other asks "Switch from … to …".' }
+  - { id: US-5.4, title: Withdraw a ping, acceptance: 'Tapping the set tab withdraws; Pending Pings list withdraw; locked after the Tud enters.' }
+  - { id: US-5.5, title: Open the Tud's menu, acceptance: 'Menu tab shows items or "No items available yet".' }
+  - { id: US-5.6, title: Tud chat actions, acceptance: 'Send messages and attachments, mute, clear, delete; not-in-book banner.' }
+  - { id: US-6.1, title: Respond to a Tud's entry, acceptance: 'Service Notification popup: Request / Undecided / Decline / Skip; auto Undecided after 30 s.' }
+  - { id: US-6.2, title: See live Tuds on Home, acceptance: 'Live Tuds list, "Ping Tuds Live", request service from a live ComTud.' }
+  - { id: US-6.3, title: After the Tud exits, acceptance: 'Exit popups: Delivered, Not delivered (report), Undecided, Not Available, High Demand.' }
+
+cases:
+  - &p
+    id: TC-5.1.01
+    story: US-5.1
+    type: Positive
+    priority: P1
+    scenario: Send an Active Ping
+    description: Active ping to a Tud in MyTudBook.
+    preconditions: A Tud (registered on TudApp) in the main account's MyTudBook; no ping set.
+    data: Tud from MyTudBook
+    steps: [Tap the Tud card, Tap "Active", Tap "Confirm"]
+    expected: '"ActivePing" dialog "You have chosen to send an ActivePing to …"; Active tab highlighted.'
+    status: Blocked
+    blockedReason: Needs a Tud account on the TUD app in MyTudBook.
+    automation: ''
+  - { <<: *p, id: TC-5.1.02, type: Negative, priority: P2, scenario: Back on the ActivePing dialog, description: Cancel., steps: [Tap "Active", Tap "Back"], expected: Nothing highlighted; no ping sent. }
+  - { <<: *p, id: TC-5.2.01, story: US-5.2, scenario: Send a Passive Ping, description: Anonymous ping., steps: [Tap "Passive", Tap "Confirm"], expected: '"Passive Ping" dialog ("…someone from your Kutcom has sent a PassivePing…"); Passive highlighted.' }
+  - { <<: *p, id: TC-5.3.01, story: US-5.3, scenario: Switch Active → Passive, description: Change ping type., preconditions: Active ping set., steps: [Tap "Passive", Tap "Confirm"], expected: '"Switch from … to …"; Passive highlighted.' }
+  - { <<: *p, id: TC-5.4.01, story: US-5.4, scenario: Withdraw by tapping the set tab, description: Withdraw., preconditions: Active ping set., steps: [Tap "Active" again, Tap "Confirm"], expected: '"Withdraw ActivePing"; nothing highlighted.' }
+  - { <<: *p, id: TC-5.4.02, story: US-5.4, priority: P2, scenario: Withdraw from Pending Pings, description: Pending list., preconditions: A ping set., steps: ['"Pending Pings" → row "Click to Withdraw"', '"Withdraw your ping on this Tud?" → "Yes"'], expected: 'Removed from "My Pending Pings ({count})".' }
+  - { <<: *p, id: TC-5.4.03, story: US-5.4, type: Negative, scenario: Ping locked after the Tud enters, description: Business rule., preconditions: Tud has entered the Kutcom (live)., steps: [Try to switch or withdraw the ping], expected: Ping can't be changed. }
+  - { <<: *p, id: TC-5.5.01, story: US-5.5, priority: P2, scenario: Tud menu, description: Menu tab., steps: [Tap "Menu"], expected: 'Menu screen; empty → "No items available yet".' }
+  - { <<: *p, id: TC-5.6.01, story: US-5.6, scenario: Send a message, description: Text message., steps: [Type a message, Tap send], expected: Message appears in the chat. }
+  - { <<: *p, id: TC-5.6.02, story: US-5.6, priority: P2, scenario: Send an attachment, description: Gallery/Camera/Video/Documents., steps: [Tap attach, Pick "Gallery", Pick an image], expected: Attachment sent. }
+  - { <<: *p, id: TC-5.6.03, story: US-5.6, priority: P3, scenario: Mute / unmute, description: Chat kebab., steps: [Kebab → mute, Kebab → unmute], expected: '"Chat muted" / "Chat unmuted".' }
+  - { <<: *p, id: TC-5.6.04, story: US-5.6, priority: P3, scenario: Clear and delete chat, description: Chat kebab., steps: [Kebab → "Clear Chat" → confirm, Kebab → "Delete Chat" → confirm], expected: '"Chat cleared" / "Chat deleted".' }
+  - { <<: *p, id: TC-5.6.05, story: US-5.6, type: Edge, priority: P2, scenario: Tud not in book banner, description: Chat with an unsaved Tud., preconditions: Chat with a Tud not in MyTudBook., steps: [Open the chat], expected: '"This TUD is not saved in your TudBook" with "Add to MyTudBook" / "Block" / "Proceed without Adding".' }
+
+  - &l
+    <<: *p
+    id: TC-6.1.01
+    story: US-6.1
+    scenario: Request service on entry
+    description: Service Notification popup.
+    preconditions: A pinged Tud enters the Kutcom (TUD app or backend).
+    steps: [Wait for the popup, Tap "Request Service"]
+    expected: '"Service Notification" "{name} has entered Kutcom"; status REQUESTED (green).'
+    blockedReason: Needs a Tud on the TUD app to go live in the Kutcom.
+  - { <<: *l, id: TC-6.1.02, priority: P2, scenario: Undecided, description: Popup option., steps: [Tap "Undecided"], expected: UNDECIDED (yellow). }
+  - { <<: *l, id: TC-6.1.03, priority: P2, type: Negative, scenario: Decline, description: Popup option., steps: [Tap "Decline"], expected: DECLINED (red). }
+  - { <<: *l, id: TC-6.1.04, priority: P3, scenario: Skip this Tud, description: Several live Tuds., steps: [Tap "Skip this Tud"], expected: Popup moves to the next live Tud. }
+  - { <<: *l, id: TC-6.1.05, type: Edge, scenario: No response for 30 s, description: Timeout rule., steps: [Do nothing for 30 s], expected: Auto Undecided. }
+  - { <<: *l, id: TC-6.2.01, story: US-6.2, scenario: Live Tuds list, description: Tuds tab., steps: [Open the Tuds tab], expected: '"Live Tuds" / "Tuds Live in Kutcom ({count})".' }
+  - { <<: *l, id: TC-6.2.02, story: US-6.2, priority: P2, scenario: Request a live ComTud without ping, description: Request from the live list., steps: [Tap "Ping Tuds Live", Tap "Request Service" on a live ComTud], expected: Request created. }
+  - { <<: *l, id: TC-6.3.01, story: US-6.3, scenario: Delivered, description: Exit after service., steps: [Tud exits after serving], expected: '"Delivered" popup → "Done".' }
+  - { <<: *l, id: TC-6.3.02, story: US-6.3, type: Negative, priority: P2, scenario: Not delivered → report, description: Report a failed delivery., steps: [Report, Confirm], expected: '"Reported. Thank you for letting us know."' }
+  - { <<: *l, id: TC-6.3.03, story: US-6.3, priority: P3, scenario: Was Undecided / Not Available, description: Exit popups., steps: [Tud exits], expected: '"You were Undecided" / "You were Not Available" → "Ping again" / "Will Ping Later" / "Search for similar Tuds".' }
+  - { <<: *l, id: TC-6.3.04, story: US-6.3, priority: P3, scenario: High demand failure, description: Exit popup., steps: [Tud exits with high demand], expected: '"High Demand Service Failure" → "Ping again" / "Search for similar Tuds".' }

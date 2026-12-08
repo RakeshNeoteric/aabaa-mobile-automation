@@ -1,0 +1,99 @@
+# Epic 1: first launch, login and signup. These cases need a clean app (and new numbers for signup),
+# so their scripts clear app data. That's the only place the login flow runs on purpose.
+module: Onboarding & Login
+epic: E1
+app: KUT
+stories:
+  - { id: US-1.1, title: Choose the app language (first launch), acceptance: 'First launch shows the 7 languages; Apply opens mobile login; the choice is remembered.' }
+  - { id: US-1.2, title: Request an OTP, acceptance: 'A valid 10-digit number gets "OTP sent successfully" and the OTP screen; invalid input is rejected.' }
+  - { id: US-1.3, title: Verify the OTP, acceptance: 'Correct OTP → Signup (new) or Home (existing); wrong/incomplete OTP → "Please enter a valid OTP"; resend after countdown.' }
+  - { id: US-1.4, title: Sign up, acceptance: 'Name (min 3, letters, single spaces), optional valid email, terms accepted → Create Aabaa Number.' }
+  - { id: US-1.5, title: Create the AABAA number, acceptance: 'Auto-generate or choose 2 digits → Confirm → Congratulations with the number → Home.' }
+  - { id: US-1.6, title: First-time tutorial, acceptance: '"Know Your Aabaa" 3 cards → "You''re all set!" → Got it!' }
+
+cases:
+  - &e1
+    id: TC-1.1.01
+    story: US-1.1
+    type: Positive
+    priority: P1
+    scenario: Language grid on first launch
+    description: First launch shows all supported languages and the Apply button.
+    preconditions: App data cleared.
+    data: '-'
+    steps: [Launch the app]
+    expected: '"Select Language" with English, हिंदी, తెలుగు, ಕನ್ನಡ, தமிழ், മലയാളം, বাংলা and "Apply Language".'
+    status: Ready
+    automation: tests/kut/epic-1-onboarding/us-1.1-language.test.ts
+  - { <<: *e1, id: TC-1.1.02, scenario: English → login, description: Apply English., steps: [Tap English, Tap Apply Language], expected: '"Enter Your Mobile Number to Login / Signup".' }
+  - { <<: *e1, id: TC-1.1.03, priority: P2, scenario: Language remembered after restart, description: Restart after choosing., steps: [Choose English, Kill and relaunch], expected: Login screen (language screen not shown again). }
+
+  - &e12
+    <<: *e1
+    id: TC-1.2.01
+    story: US-1.2
+    scenario: Valid number gets an OTP
+    description: Request an OTP for a valid number.
+    preconditions: On the login screen.
+    data: Random 10-digit number starting with 9
+    steps: [Type the number, Tap Get OTP]
+    expected: '"OTP sent successfully" and "Please Enter OTP".'
+    automation: tests/kut/epic-1-onboarding/us-1.2-request-otp.test.ts
+  - { <<: *e12, id: TC-1.2.02, type: Negative, scenario: Invalid numbers rejected, description: 'Empty, short, starting with 0-5, all same digit.', data: 'empty, 98765, 0123456789, 5555555555 …', steps: [Type each value, Tap Get OTP], expected: Stays on login; OTP screen never shown (error text not exposed to automation, D-02). }
+  - { <<: *e12, id: TC-1.2.03, type: Edge, priority: P2, scenario: Letters and symbols filtered, description: Non-digits are ignored., data: '98ab76@#', steps: [Type the value], expected: Field shows 9876. }
+  - { <<: *e12, id: TC-1.2.04, type: Edge, priority: P2, scenario: 10-digit cap, description: Input stops at 10 digits., data: '987654321012', steps: [Type 12 digits], expected: Field holds 10 digits. }
+
+  - &e13
+    <<: *e1
+    id: TC-1.3.01
+    story: US-1.3
+    scenario: OTP screen layout
+    description: OTP screen elements.
+    preconditions: OTP requested for a random number.
+    data: Random number
+    steps: [Open the OTP screen]
+    expected: 4 boxes, "Verify OTP", "Resend in 00:xx".
+    automation: tests/kut/epic-1-onboarding/us-1.3-verify-otp.test.ts
+  - { <<: *e13, id: TC-1.3.02, type: Negative, scenario: Wrong OTP, description: Wrong code., data: '0000', steps: [Enter 0000, Verify], expected: '"Please enter a valid OTP".' }
+  - { <<: *e13, id: TC-1.3.03, type: Negative, scenario: Incomplete OTP, description: Two digits only., data: '12', steps: [Enter 12, Verify], expected: '"Please enter a valid OTP".' }
+  - { <<: *e13, id: TC-1.3.04, type: Negative, priority: P2, scenario: Empty OTP, description: Verify with no digits., data: '-', steps: [Tap Verify], expected: Stays on the OTP screen. }
+  - { <<: *e13, id: TC-1.3.05, type: Edge, priority: P2, scenario: Resend after countdown, description: Resend becomes available., data: '-', steps: [Wait for the countdown, Tap Resend OTP], expected: '"OTP resent successfully".' }
+  - { <<: *e13, id: TC-1.3.06, scenario: New number → Signup, description: Correct OTP for an unregistered number., data: Random number + OTP, steps: [Enter OTP, Verify], expected: '"Let''s get you started with Aabaa".' }
+  - { <<: *e13, id: TC-1.3.07, scenario: Existing user → Home, description: Correct OTP for the main test account., data: TEST_USER_PHONE, steps: [Login with the main account], expected: Home tabs; no Signup. }
+
+  - &e14
+    <<: *e1
+    id: TC-1.4.01
+    story: US-1.4
+    scenario: Signup form
+    description: Form elements.
+    preconditions: New random number verified (on Signup).
+    data: Random number
+    steps: [Open Signup]
+    expected: Upload picture, name, email, terms, Next.
+    automation: tests/kut/epic-1-onboarding/us-1.4-signup.test.ts
+  - { <<: *e14, id: TC-1.4.02, type: Negative, scenario: Empty form, description: Next with nothing filled., data: '-', steps: [Tap Next], expected: '"Please accept the terms and conditions"; stays on Signup.' }
+  - { <<: *e14, id: TC-1.4.03, type: Negative, scenario: Name empty, description: Terms accepted, name empty., data: '-', steps: [Tick terms, Tap Next], expected: Stays on Signup ("Please enter your name", hidden from automation D-02). }
+  - { <<: *e14, id: TC-1.4.04, type: Negative, priority: P2, scenario: Name too short, description: 2-letter name., data: Ab, steps: [Type Ab, Next], expected: Stays on Signup (min 3 characters). }
+  - { <<: *e14, id: TC-1.4.05, type: Negative, priority: P2, scenario: Double space in name, description: Two spaces between words., data: 'Ravi  Kumar', steps: [Type the name, Next], expected: Stays on Signup. }
+  - { <<: *e14, id: TC-1.4.06, type: Negative, priority: P2, scenario: Invalid email, description: Malformed email., data: bad@mail, steps: [Type a valid name and the email, Next], expected: Stays on Signup. }
+  - { <<: *e14, id: TC-1.4.07, type: Edge, priority: P2, scenario: Digits filtered from name, description: Non-letters ignored., data: Ravi123, steps: [Type Ravi123], expected: Field shows Ravi. }
+  - { <<: *e14, id: TC-1.4.08, creates: true, scenario: Valid signup, description: Valid name + email + terms., data: 'QA <random> / qa.<timestamp>@example.com', steps: [Fill, Tick terms, Next], expected: '"Create Your aabaa Number".' }
+
+  - &e15
+    <<: *e1
+    creates: true
+    id: TC-1.5.01
+    story: US-1.5
+    scenario: Auto-generate and confirm
+    description: Happy path.
+    preconditions: New user on Create Aabaa Number.
+    data: '-'
+    steps: [Tap Auto Generate, Confirm]
+    expected: '"Congratulations !!!" with the same 12-digit number → Get Started → Home.'
+    automation: tests/kut/epic-1-onboarding/us-1.5-aabaa-number.test.ts
+  - { <<: *e15, id: TC-1.5.02, creates: true, type: Negative, priority: P2, scenario: Only one manual digit, description: One of two slots filled., data: '5', steps: [Fill one slot, Confirm], expected: '"Please fill the other digit also"; no Congratulations.' }
+  - { <<: *e15, id: TC-1.5.03, creates: true, type: Edge, priority: P2, scenario: Confirm without choosing, description: Pre-filled number., data: '-', steps: [Tap Confirm], expected: 'Story: "Please create your Aabaa number". Actual app: accepts the pre-filled number (D-04).' }
+  - { <<: *e15, id: TC-1.5.04, creates: true, type: Negative, priority: P3, scenario: Number already taken, description: Choosing a taken number., data: '-', steps: [Choose digits giving a taken number, Confirm], expected: '"This Aabaa number is already taken. Please try another."', status: Manual, automation: '' }
+
+  - { <<: *e1, id: TC-1.6.01, creates: true, story: US-1.6, scenario: Tutorial on next launch, description: 'Tutorial shows on the launch after signup (D-13).', preconditions: New user just signed up., data: '-', steps: [Relaunch the app, Step through 3 cards, Got it!], expected: '"Know Your Aabaa", 3 cards ("1 of 3"…), "You''re all set!", Got it! closes it.', automation: tests/kut/epic-2-create-kutcom/us-2.1-to-2.8-create-kutcom.test.ts }

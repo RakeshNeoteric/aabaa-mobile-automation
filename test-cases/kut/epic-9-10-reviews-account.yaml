@@ -1,0 +1,68 @@
+# Epic 9 (Reviews) and Epic 10 (Hamburger menu, profile and account).
+module: Reviews & Account
+epic: E9-E10
+app: KUT
+stories:
+  - { id: US-9.1, title: Write a review, acceptance: 'Rate & Review → stars, title, details, display name → Post; required fields validated.' }
+  - { id: US-9.2, title: Edit / delete / report a review, acceptance: 'Edit, delete, report (5 reasons), ask more feedback, expand text.' }
+  - { id: US-10.1, title: Kutcom slots and primary Kutcom, acceptance: 'My Kutcoms, slots, Join / Buy slot, change primary.' }
+  - { id: US-10.2, title: Profile, acceptance: 'View profile; edit name → "Profile updated successfully"; no change → "No changes made".' }
+  - { id: US-10.3, title: Invite & earn, acceptance: 'Invite opens the share sheet; Coins History with All / Earned / Redeemed.' }
+  - { id: US-10.4, title: Change language later, acceptance: 'Profile drawer → Language Settings → Apply switches the app language.' }
+  - { id: US-10.5, title: RecoTud settings, acceptance: 'Enable / stop RecoTud recommendations.' }
+  - { id: US-10.6, title: Logout, acceptance: 'Logout confirmation → "You have logged out" → "Login to your kutcom".' }
+  - { id: US-10.7, title: Delete account, acceptance: 'Delete with cancel window; logging in before the date restores ("Account Restored").' }
+
+cases:
+  - &r
+    id: TC-9.1.01
+    story: US-9.1
+    type: Positive
+    priority: P1
+    scenario: Write and post a review
+    description: Review a Tud from MyTudBook.
+    preconditions: A Tud in the main account's MyTudBook.
+    data: '5 stars, title "Great service", details, name "QA Arjun"'
+    steps: [Kebab → "Rate & Review Your Tuds", 'Tap a Tud → "Rate & Review"', Tap 5 stars, Type title and details, Type the display name, Tap "Post the review"]
+    expected: '"How was your experience with {businessName}?"; review listed after posting.'
+    status: Blocked
+    blockedReason: Needs a Tud in MyTudBook (Tud account on the TUD app).
+    automation: ''
+  - { <<: *r, id: TC-9.1.02, type: Negative, scenario: Required fields, description: Post with empty fields., steps: [Open Write a Review, Tap "Post the review"], expected: '"Title is required", "Review is required", "Name is required".' }
+  - { <<: *r, id: TC-9.1.03, priority: P3, scenario: Willing to give more feedback, description: Optional checkbox., steps: ['Tick "I''m willing to provide additional feedback to my neighbours"', Post], expected: Review posted with the option set. }
+  - { <<: *r, id: TC-9.1.04, priority: P2, scenario: Review list filters and search, description: All / My Ratings / search., preconditions: Main account (no Tud needed for the list)., steps: [Kebab → "Rate & Review Your Tuds", Tap "All", Tap "My Ratings", 'Type into "Search your Tuds"'], expected: Lists filter; empty state when nothing matches., status: Ready, blockedReason: '' }
+  - { <<: *r, id: TC-9.2.01, story: US-9.2, priority: P2, scenario: Edit a review, description: Edit own review., preconditions: Own review exists., steps: [Tap "Edit Review", Change the text, Tap "Update Review"], expected: Review updated. }
+  - { <<: *r, id: TC-9.2.02, story: US-9.2, priority: P2, scenario: Delete a review, description: Delete own review., preconditions: Own review exists., steps: [Delete, '"Are you sure you want to delete this review?" → "Delete"'], expected: Review removed. }
+  - { <<: *r, id: TC-9.2.03, story: US-9.2, priority: P2, scenario: Report a review, description: Report another user's review., preconditions: Another user's review exists., steps: [Tap "Report", Pick "Offensive", Tap "Confirm"], expected: '"Review reported".', blockedReason: Needs another user's review. }
+  - { <<: *r, id: TC-9.2.04, story: US-9.2, priority: P3, scenario: Ask more feedback, description: Request Feedback dialog., preconditions: A review by a neighbour willing to give feedback., steps: [Tap "Ask More feedback", Fill "Enter a public name" and the message, Tap "Request Feedback"], expected: Request sent., blockedReason: Needs another user's review. }
+  - { <<: *r, id: TC-9.2.05, story: US-9.2, priority: P3, scenario: Read more / Tud reply, description: Expand long text., preconditions: A long review., steps: [Tap "Read More....", Tap "Less", Tap "View Tud Reply"], expected: Text expands and collapses; reply shown. }
+
+  - &a
+    id: TC-10.1.01
+    story: US-10.1
+    type: Positive
+    priority: P1
+    scenario: My Kutcoms and slots
+    description: Hamburger menu slots.
+    preconditions: Main test account logged in.
+    data: '-'
+    steps: [Tap the hamburger icon]
+    expected: '"My Kutcoms", "Primary Kutcom", "1st Slot (Free) (Primary)", "2nd Slot (Free)" with "Join".'
+    status: Ready
+    automation: ''
+  - { <<: *a, id: TC-10.1.02, priority: P2, scenario: Empty slot Join opens Create/Join, description: Slot entry point., steps: [Tap "Join" on an empty slot], expected: '"Before You Create/Join A Kutcom" (covered by Epic 3 scripts).', automation: tests/kut/epic-3-join-kutcom/us-3.1-join-nearby-kutcom.test.ts }
+  - { <<: *a, id: TC-10.1.03, priority: P2, scenario: Buy Kutcom slot entry, description: Paid slot entry point., steps: [Tap "Buy Kutcom slot"], expected: Free-limit / payment flow (US-2.9); stop before paying. }
+  - { <<: *a, id: TC-10.1.04, priority: P2, scenario: Change primary Kutcom, description: Switch primary., preconditions: A user in 2 Kutcoms., steps: ['"Select your PrimaryKutcom" → pick', 'Tap "Change Primary Kutcom"'], expected: '"{kutcomName} is now your primary Kutcom".', status: Blocked, blockedReason: Needs a user in 2 Kutcoms (new user that creates + joins). }
+  - { <<: *a, id: TC-10.2.01, story: US-10.2, scenario: View profile, description: Profile screen., steps: [Tap "View Profile"], expected: '"Contact Information", "Mobile Number", "Aabaa Number".' }
+  - { <<: *a, id: TC-10.2.02, story: US-10.2, creates: true, scenario: Edit profile name, description: Change and restore the name., data: '"QA Main Arjun" → "QA Main Arjun K" → back', steps: [Tap the edit icon, 'Change "Enter your name"', Tap "Update", Restore the old name], expected: '"Profile updated successfully".' }
+  - { <<: *a, id: TC-10.2.03, story: US-10.2, type: Negative, priority: P2, scenario: Update with no change, description: Nothing edited., steps: [Open Edit Profile, Tap "Update"], expected: '"No changes made".' }
+  - { <<: *a, id: TC-10.2.04, story: US-10.2, type: Negative, priority: P2, scenario: Invalid profile name, description: Empty / too short name., data: 'empty; "Ab"', steps: [Clear the name, Update], expected: Validation error; not saved. }
+  - { <<: *a, id: TC-10.3.01, story: US-10.3, priority: P2, scenario: Invite opens the share sheet, description: Invite & Earn., steps: [Open Invite & Earn, Tap "Invite"], expected: OS share sheet opens (close it without sharing). }
+  - { <<: *a, id: TC-10.3.02, story: US-10.3, priority: P3, scenario: Coins history tabs, description: Earning history., steps: [Tap "View Earning History", Tap "All", "Earned", "Redeemed"], expected: '"Coins History" with each tab loading.' }
+  - { <<: *a, id: TC-10.4.01, story: US-10.4, scenario: Change language from Language Settings, description: Same as multilingual TC-L.02., steps: [Profile drawer → "Language Settings", Pick a language, Tap "Apply Language", Switch back to English], expected: '"Language applied successfully"; app switches language.' }
+  - { <<: *a, id: TC-10.5.01, story: US-10.5, priority: P3, scenario: RecoTud recommendations toggle, description: Enable then stop., steps: [Tap "Enable RecoTud Recommendations", Then stop them], expected: '"RecoTud recommendations enabled" / "…stopped".' }
+  - { <<: *a, id: TC-10.6.01, story: US-10.6, priority: P1, scenario: Logout, description: Log out and back in., steps: [Profile drawer → "Logout", Tap "Logout", Tap "Login to your kutcom"], expected: '"Are you sure you want to logout of your account?" → "You have logged out" → mobile login.' }
+  - { <<: *a, id: TC-10.6.02, story: US-10.6, type: Negative, priority: P2, scenario: Cancel logout, description: Dismiss the dialog., steps: [Profile drawer → "Logout", Cancel], expected: Still logged in. }
+  - { <<: *a, id: TC-10.7.01, story: US-10.7, creates: true, priority: P2, scenario: Delete account, description: Delete a NEW user's account., preconditions: A NEW user (never the main account)., steps: [Profile drawer → "Delete Account", Tap "Delete Account"], expected: '"Delete Account?" with a cancel-window date → "Your account has been deleted".' }
+  - { <<: *a, id: TC-10.7.02, story: US-10.7, creates: true, priority: P2, scenario: Restore by logging in, description: Log in before the date., preconditions: TC-10.7.01 done., steps: [Log in with the same number], expected: '"Account Restored".' }
+  - { <<: *a, id: TC-10.7.03, story: US-10.7, type: Negative, priority: P3, scenario: Cancel deletion, description: Dismiss the dialog., steps: [Profile drawer → "Delete Account", Cancel], expected: Account not deleted. }

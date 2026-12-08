@@ -1,0 +1,48 @@
+# Defects, gaps and observations found during KUT UI testing (dev build com.aabaa.kut.dev).
+# status: Open | Fixed | Won't fix | To verify
+defects:
+  - { id: D-01, type: Bug, severity: Medium, story: '-', cases: '', status: Open, found: 2026-12-06,
+      title: '⋮ menu without a Kutcom shows "Something went wrong"',
+      details: 'For a user with no Kutcom, the ⋮ menu calls /api/v1/tuds//menus/for-kut (empty id) → 400 → "Something went wrong".' }
+  - { id: D-02, type: Accessibility, severity: Medium, story: 'US-1.2, US-1.4, US-2.4, US-2.5, US-3.1', cases: 'TC-3.1.07, TC-3.1.10', status: Open, found: 2026-12-06,
+      title: Validation errors not exposed to accessibility/automation,
+      details: 'Name, email, login, "Kutcom name is required", "Location is required", "House number is required" are drawn but missing from the accessibility tree (screen readers can''t announce them; tests can only assert "stayed on screen").' }
+  - { id: D-03, type: Accessibility, severity: Low, story: 'US-1.3, US-1.4, US-2.6, US-3.1', cases: '', status: Open, found: 2026-12-06,
+      title: Unlabelled controls,
+      details: 'OTP boxes, terms checkbox, contact selection circles, ☰ menu icon, header icons and nearby Kutcom card names have no accessible label. Automation needs screen coordinates for them.' }
+  - { id: D-04, type: Story gap, severity: Low, story: US-1.5, cases: '', status: Open, found: 2026-12-06,
+      title: Aabaa Number Confirm accepts the pre-filled number,
+      details: 'The story expects "Please create your Aabaa number" if nothing is chosen; the screen pre-fills a number and Confirm succeeds.' }
+  - { id: D-05, type: Privacy, severity: Medium, story: US-1.5, cases: '', status: Open, found: 2026-12-06,
+      title: Aabaa number reveals the mobile number,
+      details: 'Generated Aabaa number = mobile number with 2 digits inserted (e.g. 9568956701 → 956895167011).' }
+  - { id: D-06, type: Security, severity: High, story: '-', cases: '', status: Open, found: 2026-12-06,
+      title: SMS gateway API key hardcoded in backend config,
+      details: 'Fast2SMS API key is committed in aabaa-core application-dev.yml (found while reading source; nothing was changed).' }
+  - { id: D-07, type: Bug, severity: Low, story: US-2.7, cases: '', status: To verify, found: 2026-12-06,
+      title: TudBook empty after adding 2 Tuds at Kutcom creation,
+      details: 'Kutcom home shows "Your TudBook is empty" / "Add a Tud" after adding 2 Tuds (they were non-Aabaa contacts; may be by design).' }
+  - { id: D-08, type: Validation, severity: Low, story: US-3.1, cases: TC-3.1.11, status: Open, found: 2026-12-07,
+      title: House number has no length limit,
+      details: 'Join-mode House Details accepts 40+ characters.' }
+  - { id: D-09, type: Story gap, severity: Low, story: US-3.1, cases: 'TC-3.1.02, TC-3.1.08', status: Open, found: 2026-12-07,
+      title: 'Join confirm dialog unused; duplicate-house message is raw',
+      details: '"Join {name}?" exists as a string but is never shown. Duplicate house shows the backend message (TODO in house_details_screen_listeners.dart).' }
+  - { id: D-10, type: Doc mismatch, severity: Low, story: 'US-1.4, US-1.5', cases: '', status: Open, found: 2026-12-06,
+      title: Minor text/interaction differences from the story,
+      details: '"Congratulations !!!" vs "Congratulations!". Tapping "I accept the" text doesn''t tick the checkbox.' }
+  - { id: D-11, type: Localisation, severity: Medium, story: US-1.1, cases: '', status: Open, found: 2026-12-07,
+      title: Missing translations in every non-English language,
+      details: 'KUT .arb files: hi/te/ta/ml/bn miss 103 of 2,090 keys, kn misses 101. Missing keys fall back to English.' }
+  - { id: D-12, type: Localisation, severity: Low, story: US-1.1, cases: '', status: Open, found: 2026-12-07,
+      title: Hardcoded English UI text,
+      details: '11 Text(''...'') literals in KUT widgets are never translated.' }
+  - { id: D-13, type: Story gap, severity: Low, story: US-1.6, cases: '', status: Open, found: 2026-12-07,
+      title: Tutorial doesn't appear right after signup,
+      details: 'The tutorial status is checked only on app launch (splash) and OTP login, so a new user sees it on the next launch, not on the first Tuds visit.' }
+  - { id: D-14, type: Bug, severity: Low, story: US-13.3, cases: TC-13.3.01, status: Open, found: 2026-12-07,
+      title: Gate screen shows a missing-asset error,
+      details: 'GateCards screen draws "Unable to load asset: assets/icons/floating_action_button1.png. Exception: Asset not found" where the floating button should be.' }
+  - { id: D-15, type: Build config, severity: High, story: All (iOS), cases: 'iOS smoke', status: Open, found: 2026-12-07,
+      title: iOS dev build crashes on start (wrong Firebase file),
+      details: 'The dev flavor bundles ios/Runner/GoogleService-Info.plist (prod project aabaa-608c5, bundle com.aabaa.kut) instead of ios/Firebase/dev. Native Firebase starts with prod settings, then main.dart:109 initializeApp(dev options) throws [core/duplicate-app] and the app stays on the splash screen. Also config/env.dev.json BASE_URL is a local address (192.168.0.165:1999). Test workaround: dev plist swapped into the test copy of Runner.app and re-signed; build pointed at https://aabaa-core.onrender.com/api/v1/.' }

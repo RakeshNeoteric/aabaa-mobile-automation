@@ -1,0 +1,70 @@
+# Epic 11 (MyFoF), Epic 12 (AabChat) and Epic 13 (Gate, UI only with mock data).
+module: MyFoF, AabChat & Gate
+epic: E11-E13
+app: KUT
+stories:
+  - { id: US-11.1, title: Add a MyFof, acceptance: 'Add a contact as MyFof → request sent; not on Aabaa → "Invite to aabaa".' }
+  - { id: US-11.2, title: Accept / decline a MyFof request, acceptance: 'Invitations → MyFof Request → Accept / Decline / Report.' }
+  - { id: US-11.3, title: Remove a MyFof, acceptance: 'Delete My fof → removed.' }
+  - { id: US-12.1, title: Open chats, acceptance: 'AabChat tab lists conversations with filter "All".' }
+  - { id: US-12.2, title: Open a chat, acceptance: 'Conversation opens; empty group → "Say hi to the group! 👋".' }
+  - { id: US-12.3, title: Delete a message, acceptance: 'Long-press → delete → "This message was deleted".' }
+  - { id: US-12.4, title: Clear / delete chat, acceptance: '"Chat cleared" / "Chat deleted".' }
+  - { id: US-12.5, title: Call, acceptance: 'Call connects, speaker, end (needs a second device).' }
+  - { id: US-12.6, title: Home-screen shortcut, acceptance: '"Added to Home Screen" or "not supported" message.' }
+  - { id: US-13.1, title: Request a GateCard, acceptance: 'Request GateCard → contact → Send Request → "Request sent successfully".' }
+  - { id: US-13.2, title: Issue a GateCard, acceptance: 'Card type, validity, check-in mode → Issue GateCard.' }
+  - { id: US-13.3, title: Other gate menu items, acceptance: 'Every gate menu item opens its screen; module tiles without a route do nothing.' }
+
+cases:
+  - &f
+    id: TC-11.1.01
+    story: US-11.1
+    type: Positive
+    priority: P2
+    scenario: Add a contact not on Aabaa
+    description: Invite path for a non-user contact.
+    preconditions: Main test account logged in.
+    data: QA Neighbour Anil (dummy contact, not on Aabaa)
+    steps: ['"My Fofs" → + icon → "Add MyFof"', Pick the contact, Tap "Add"]
+    expected: '"Invite to aabaa" option shown.'
+    status: Ready
+    automation: ''
+  - { <<: *f, id: TC-11.1.02, priority: P1, creates: true, scenario: Send a MyFof request to an Aabaa user, description: Request to a registered user., data: Second Aabaa user number, steps: [Add the contact, Tap "Add"], expected: '"MyFof request sent to {name}".', status: Blocked, blockedReason: Needs a second Aabaa user. }
+  - { <<: *f, id: TC-11.2.01, story: US-11.2, priority: P1, scenario: Accept a MyFof request, description: Accept., preconditions: Another user sent a request., steps: ['Invitations → "MyFof Request" → "Accept"'], expected: '"You accepted the MyFof request from {name}".', status: Blocked, blockedReason: Needs a second user to send the request. }
+  - { <<: *f, id: TC-11.2.02, story: US-11.2, type: Negative, scenario: Decline / report a MyFof request, description: Decline and report., preconditions: As TC-11.2.01., steps: [Tap "Decline" (or "Report")], expected: '"MyFof request declined".', status: Blocked, blockedReason: Needs a second user to send the request. }
+  - { <<: *f, id: TC-11.3.01, story: US-11.3, scenario: Remove a MyFof, description: Delete a friend., preconditions: An accepted MyFof., steps: ['Row → delete → "Delete My fof" → "Delete"'], expected: Removed from the list., status: Blocked, blockedReason: Needs an accepted MyFof (second user). }
+
+  - &c
+    <<: *f
+    id: TC-12.1.01
+    story: US-12.1
+    priority: P1
+    scenario: Conversation list
+    description: AabChat tab.
+    data: '-'
+    steps: [Tap the bottom tab "AabChat", Tap filter "All"]
+    expected: Conversation list (or "Welcome to AabChat." when empty).
+  - { <<: *c, id: TC-12.2.01, story: US-12.2, scenario: Open a conversation, description: Open the house/group chat., preconditions: At least one conversation (house chat)., steps: [Tap a conversation], expected: 'Chat opens; empty group → "Say hi to the group! 👋".' }
+  - { <<: *c, id: TC-12.3.01, story: US-12.3, priority: P2, creates: true, scenario: Delete own message, description: Send then delete., preconditions: An open chat., steps: [Send "QA test message", Long-press it → delete, '"Delete message?" → "Delete"'], expected: '"This message was deleted".' }
+  - { <<: *c, id: TC-12.4.01, story: US-12.4, priority: P2, scenario: Clear chat, description: Chat kebab., preconditions: An open chat., steps: [Kebab → "Clear Chat" → confirm], expected: '"Chat cleared".' }
+  - { <<: *c, id: TC-12.4.02, story: US-12.4, priority: P3, scenario: Delete chat, description: Chat kebab., preconditions: A chat that can be deleted., steps: [Kebab → "Delete Chat" → confirm], expected: '"Chat deleted".' }
+  - { <<: *c, id: TC-12.5.01, story: US-12.5, priority: P2, scenario: Voice call, description: Call from a chat., preconditions: Second device answering., steps: [Tap the call icon, Tap "Speaker", End], expected: Call connects and ends., status: Blocked, blockedReason: Needs a second device/user to answer. }
+  - { <<: *c, id: TC-12.6.01, story: US-12.6, priority: P3, scenario: Add chat to home screen, description: Shortcut., preconditions: An open chat., steps: [Kebab → add to home screen], expected: '"Added to Home Screen" (or "Home screen shortcuts aren''t supported on this phone.").' }
+
+  - &g
+    <<: *f
+    id: TC-13.0.01
+    story: US-13.3
+    priority: P3
+    type: Negative
+    scenario: Module tiles without a route
+    description: Tiles that aren't implemented.
+    data: '-'
+    steps: [Tap "Modules", 'Tap "Alarms", "RSVP", "Appointment", "MyOrders", "Dues/Claims", "Sleeping Notifications"']
+    expected: Nothing happens; no crash.
+  - { <<: *g, id: TC-13.1.01, story: US-13.1, type: Positive, priority: P2, scenario: Request a GateCard, description: Request for a contact (mock data)., steps: ['Modules → "Gate" → menu → "Request GateCard"', '"Search for contacts" → pick', 'Type "Remarks (Optional)"', Tap "Send Request"], expected: '"Request sent successfully".' }
+  - { <<: *g, id: TC-13.1.02, story: US-13.1, priority: P3, scenario: Request without a contact, description: Nothing selected., steps: [Open Request GateCard, Tap "Send Request"], expected: Not sent; validation shown. }
+  - { <<: *g, id: TC-13.2.01, story: US-13.2, type: Positive, priority: P2, scenario: Issue a Guest card for 1 day, description: Issue a card., steps: ['"Issue GateCard"', 'Card Type "Guest"', 'Validity "1 Day"', '"Single Check-in"', Tap "Issue GateCard"], expected: Card issued. }
+  - { <<: *g, id: TC-13.2.02, story: US-13.2, type: Positive, priority: P3, scenario: Long validity via More Options, description: 6 months / 1 year., steps: ['"More Options" → "6 Months" → "Apply"', '"Multiple Check-in"', Issue], expected: Card issued with the chosen validity. }
+  - { <<: *g, id: TC-13.3.01, story: US-13.3, type: Positive, priority: P3, scenario: Gate menu screens open, description: Every gate menu item., steps: ['Open each: "Check-in Settings", "Navigation Panel Settings", "My GateCards", "GateCards Issued By Me", "My Visit History", "Guest / Visitor History", "Kut offers", "More Options" → "CabD Registration" / "Add a Trusted Agency"'], expected: Each screen opens. }

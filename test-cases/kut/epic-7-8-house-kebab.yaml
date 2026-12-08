@@ -1,0 +1,64 @@
+# Epic 7 (House management) and Epic 8 (Kutcom kebab menu).
+# Destructive actions (quit house / quit Kutcom) use a NEW user so the main account keeps its Kutcom.
+module: House & Kutcom Menu
+epic: E7-E8
+app: KUT
+stories:
+  - { id: US-7.1, title: Edit house settings, acceptance: 'House Information, edit and Update, add/cancel/delete members, Quit House.' }
+  - { id: US-8.1, title: 'Kebab: Add a Tud', acceptance: 'Opens the Add a Tud flow (US-4.2).' }
+  - { id: US-8.2, title: 'Kebab: Invite a neighbour', acceptance: 'Invite contacts → "Kutcom Invitation Sent Successfully".' }
+  - { id: US-8.3, title: 'Kebab: Notification settings', acceptance: 'Change and save → "Notification settings updated successfully."' }
+  - { id: US-8.4, title: 'Kebab: Stop TudCalls', acceptance: '"No TudCalls" → Confirm → row becomes "Enable TudCalls".' }
+  - { id: US-8.5, title: 'Kebab: Share house number', acceptance: 'Confirm → row becomes "Stop Sharing HouseNumber with the Tud".' }
+  - { id: US-8.6, title: 'Kebab: Reviews', acceptance: '"Rate & Review Your Tuds" opens Reviews (Epic 9).' }
+  - { id: US-8.7, title: 'Kebab: Archived chats', acceptance: 'Archived list opens.' }
+  - { id: US-8.8, title: 'Kebab: Review curator', acceptance: '"Join as Review Curator" opens.' }
+  - { id: US-8.9, title: 'Kebab: Quit Kutcom', acceptance: '"Quit Now" → "You have successfully quit the Kutcom"; Cancel keeps membership; fee warnings may show.' }
+  - { id: US-8.10, title: Low members popup, acceptance: '"Your Kutcom has less than 3 members" → "Invite Neighbours" / "Maybe Later".' }
+  - { id: US-8.11, title: Kutcom details, acceptance: '"Kutcom Details": Kutcom Code, Type, Created on, Map Location.' }
+
+cases:
+  - &h
+    id: TC-7.1.01
+    story: US-7.1
+    type: Positive
+    priority: P1
+    scenario: House information
+    description: Open House Settings.
+    preconditions: Main test account in QA Lotus Residency (house 12A).
+    data: '-'
+    steps: [Tap "ViewTuds", Tap "House Settings"]
+    expected: '"House Information" with "House Code" and "Kutcom Code".'
+    status: Ready
+    automation: ''
+  - { <<: *h, id: TC-7.1.02, creates: true, scenario: Edit house name and landmark, description: Update house details (restored afterwards)., data: 'House name "QA Lotus Home", landmark "Near park"', steps: [Edit "Enter Your House Name" and "Enter landmark", Tap "Update", Restore the old values], expected: Saved; values shown after reopening. }
+  - { <<: *h, id: TC-7.1.03, type: Negative, priority: P2, scenario: Empty house number on update, description: Clear the required field., steps: [Clear "House Number", Tap "Update"], expected: '"House number is required"; not saved.' }
+  - { <<: *h, id: TC-7.1.04, creates: true, scenario: Add house members, description: Invite contacts to the house., data: QA Neighbour Chetan (dummy contact), steps: ['"House Members" → "Add Members"', Pick the contact, '"Add Members" → "Continue"'], expected: Member listed as "Pending". }
+  - { <<: *h, id: TC-7.1.05, priority: P2, scenario: Cancel a pending member invitation, description: Undo TC-7.1.04., preconditions: A pending member., steps: [Tap "Cancel" on the pending member, '"Cancel Invitation" → "Confirm"'], expected: Pending member removed. }
+  - { <<: *h, id: TC-7.1.06, priority: P2, scenario: Delete an accepted member, description: Remove a member., preconditions: An accepted house member., steps: ['Member → "Delete"', '"Are you sure ?" → "Delete"'], expected: Member removed., status: Blocked, blockedReason: Needs a second user who accepted the house invitation. }
+  - { <<: *h, id: TC-7.1.07, creates: true, scenario: Quit House, description: Leave the house., preconditions: A NEW user who created/joined a Kutcom., steps: [Tap "Quit House", Confirm], expected: User no longer in the house. }
+  - { <<: *h, id: TC-7.1.08, priority: P3, scenario: Removed member's view, description: What a removed member sees., preconditions: Another member removed this user., steps: [Open the app], expected: '"You have been removed from the House." → "Create New House" / "Quit Kutcom".', status: Blocked, blockedReason: Needs a second user to remove this one. }
+  - { <<: *h, id: TC-7.1.09, type: Negative, priority: P3, scenario: Non-primary member can't manage members, description: Permission rule., preconditions: A non-primary member account., steps: [Open House Settings], expected: Add/Delete member actions not available., status: Blocked, blockedReason: Needs a second user as a non-primary house member. }
+
+  - &k
+    <<: *h
+    id: TC-8.1.01
+    story: US-8.1
+    priority: P2
+    scenario: Kebab → Add a Tud
+    description: Entry point to US-4.2.
+    steps: [Tap the Kutcom kebab, Tap "Add a Tud to MyTudBook"]
+    expected: '"Add a Tud to MyTudBook" screen opens.'
+  - { <<: *k, id: TC-8.2.01, story: US-8.2, priority: P1, creates: true, scenario: Invite a neighbour, description: Invite a contact to the Kutcom., data: QA Neighbour Chetan, steps: [Kebab → "Invite a Neighbour to the Kutcom", Pick the contact, Tap "Add Neighbours to Kutcom"], expected: '"Kutcom Invitation Sent Successfully" → "OK".' }
+  - { <<: *k, id: TC-8.2.02, story: US-8.2, type: Negative, priority: P3, scenario: Invite with nobody selected, description: Empty selection., steps: [Open the invite screen, Tap "Add Neighbours to Kutcom" with nothing selected], expected: Not allowed / error; no invitation sent. }
+  - { <<: *k, id: TC-8.3.01, story: US-8.3, scenario: Notification settings, description: Change a setting (restore after)., steps: [Kebab → "Notification Settings", Change a setting, Save, Restore], expected: '"Notification settings updated successfully."' }
+  - { <<: *k, id: TC-8.4.01, story: US-8.4, scenario: No TudCalls toggle, description: Disable and re-enable TudCalls., steps: [Kebab → "No TudCalls" → "Confirm", Kebab → "Enable TudCalls" → Confirm], expected: Row becomes "Enable TudCalls", then back. }
+  - { <<: *k, id: TC-8.5.01, story: US-8.5, scenario: Share house number toggle, description: Enable and stop sharing., steps: [Kebab → "Share HouseNumber with tuds when service is Requested" → "Confirm", Kebab → "Stop Sharing HouseNumber with the Tud" → Confirm], expected: Row text switches each time. }
+  - { <<: *k, id: TC-8.6.01, story: US-8.6, priority: P3, scenario: Reviews entry, description: Opens Reviews., steps: [Kebab → "Rate & Review Your Tuds"], expected: 'Reviews list with filters "All" / "My Ratings".' }
+  - { <<: *k, id: TC-8.7.01, story: US-8.7, priority: P3, scenario: Archived chats, description: Opens the archive., steps: [Kebab → "Archived Chats"], expected: Archived list (or empty state). }
+  - { <<: *k, id: TC-8.8.01, story: US-8.8, priority: P3, scenario: Join as Review Curator, description: Opens the curator screen., steps: [Kebab → "Join as Review Curator"], expected: Curator screen opens. }
+  - { <<: *k, id: TC-8.9.01, story: US-8.9, priority: P1, creates: true, scenario: Quit Kutcom, description: Leave the Kutcom., preconditions: A NEW user who joined QA Lotus Residency., steps: [Kebab → "Quit Kutcom", Tap "Quit Now"], expected: '"You have successfully quit the Kutcom" (fee warnings may show first); Tuds tab shows no Kutcom.' }
+  - { <<: *k, id: TC-8.9.02, story: US-8.9, type: Negative, scenario: Cancel quitting, description: Change of mind., steps: [Kebab → "Quit Kutcom", Tap "Cancel"], expected: Still in the Kutcom. }
+  - { <<: *k, id: TC-8.10.01, story: US-8.10, scenario: Low members popup, description: Popup on open for a small Kutcom., preconditions: Kutcom with fewer than 3 members., steps: [Open the app], expected: '"Your Kutcom has less than 3 members" → "Invite Neighbours" / "Maybe Later".' }
+  - { <<: *k, id: TC-8.10.02, story: US-8.10, priority: P3, scenario: Maybe Later, description: Dismiss the popup., preconditions: As TC-8.10.01., steps: [Tap "Maybe Later"], expected: Popup closes; Kutcom home usable. }
+  - { <<: *k, id: TC-8.11.01, story: US-8.11, scenario: Kutcom details, description: Kutcom row in the kebab., steps: [Kebab → tap the Kutcom row], expected: '"Kutcom Details" with "Kutcom Code", "Type", "Created on", "Map Location".' }

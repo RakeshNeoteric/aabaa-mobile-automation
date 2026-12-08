@@ -8,3 +8,5 @@ apps/*.aab
 .DS_Store
 apps/*.app/
 apps/*.app.zip
+.auth/
+reports/

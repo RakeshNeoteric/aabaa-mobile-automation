@@ -1,0 +1,300 @@
+# Source of truth for Epic 3 test cases. The Excel workbook is generated from this file.
+# status: planning status only (Ready | Blocked | Manual). Run results come from test reports.
+module: Join Kutcom
+epic: E3
+app: KUT
+stories:
+  - id: US-3.1
+    title: Join a nearby Kutcom
+    acceptance: >-
+      From Create/Join → slot rules → location → nearby list, the user opens a Kutcom card, taps Join,
+      enters a house number and Confirms; they land on that Kutcom's home with a welcome dialog.
+  - id: US-3.2
+    title: Accept a Kutcom invitation
+    acceptance: Invited user sees the invitation, can Accept (create household), Decline with reason, or Report spam.
+  - id: US-3.3
+    title: Accept a house invitation
+    acceptance: Invited user can Accept or Decline a house invitation; blocked if already in a house.
+
+cases:
+  # ---------------- US-3.1 ----------------
+  - id: TC-3.1.01
+    story: US-3.1
+    type: Positive
+    priority: P1
+    scenario: Nearby list shows existing Kutcoms
+    description: The nearby screen lists Kutcoms around the chosen location, each with a Join Kutcom button.
+    preconditions: Main test account logged in, with a free Kutcom slot. GPS at the Hyderabad test location.
+    data: GPS 17.3850, 78.4867
+    steps:
+      - Tuds tab → ☰ menu → free slot "Join"
+      - Slot rules → I Understand
+      - Select Kutcom Location → Confirm
+    expected: '"Join near by Kutcom or Create a new Kutcom", "Nearby Kutcoms", "(Neighbourhood Communities)" and at least one "Join Kutcom".'
+    status: Ready
+    automation: tests/kut/epic-3-join-kutcom/us-3.1-join-nearby-kutcom.test.ts
+
+  - id: TC-3.1.02
+    story: US-3.1
+    type: Positive
+    priority: P1
+    scenario: Kutcom preview opens from the list
+    description: Tapping Join Kutcom on a card opens the Kutcom profile preview.
+    preconditions: On the nearby list (TC-3.1.01).
+    data: First card in the list
+    steps: [Tap "Join Kutcom" on the first card]
+    expected: Preview with Kutcom name, House count, Created on, Type, Address, Map Location, and Back / Join buttons. The user's own Kutcom isn't offered.
+    status: Ready
+    automation: tests/kut/epic-3-join-kutcom/us-3.1-join-nearby-kutcom.test.ts
+
+  - id: TC-3.1.03
+    creates: true
+    story: US-3.1
+    type: Positive
+    priority: P1
+    scenario: Join a Kutcom with a new house number
+    description: End-to-end join with a unique house number.
+    preconditions: A new user with no Kutcom (3 free slots). Target Kutcom "QA Lotus Residency" (owned by the main test account) is listed.
+    data: House number QA<4 random digits>
+    steps:
+      - Tuds tab → Create/Join Kutcom → I Understand → Confirm location
+      - Open the preview of QA Lotus Residency → Join
+      - Type the house number → Confirm
+      - Welcome dialog → Continue to Kutcom
+    expected: '"You have successfully joined QA Lotus Residency" → Kutcom home with "QA Lotus Residency" in the header.'
+    status: Ready
+    automation: tests/kut/epic-3-join-kutcom/us-3.1-join-nearby-kutcom.test.ts
+
+  - id: TC-3.1.04
+    creates: true
+    story: US-3.1
+    type: Positive
+    priority: P2
+    scenario: Joined Kutcom persists after restart
+    description: After joining, kill and relaunch the app.
+    preconditions: TC-3.1.03 done.
+    data: '-'
+    steps: [Kill the app, Relaunch, Open the Tuds tab]
+    expected: The joined Kutcom's home opens (not the no-Kutcom state).
+    status: Ready
+    automation: tests/kut/epic-3-join-kutcom/us-3.1-join-nearby-kutcom.test.ts
+
+  - id: TC-3.1.05
+    creates: true
+    story: US-3.1
+    type: Positive
+    priority: P3
+    scenario: A slot is used after joining
+    description: The ☰ menu lists the joined Kutcom in a slot.
+    preconditions: TC-3.1.03 done.
+    data: '-'
+    steps: [Open ☰ menu]
+    expected: The joined Kutcom appears under My Kutcoms. One free slot fewer.
+    status: Ready
+    automation: ''
+
+  - id: TC-3.1.06
+    story: US-3.1
+    type: Negative
+    priority: P2
+    scenario: Back on the preview doesn't join
+    description: Leaving the preview with Back returns to the list without joining.
+    preconditions: Preview open (TC-3.1.02).
+    data: '-'
+    steps: [Tap Back]
+    expected: Nearby list shown again. No join happened.
+    status: Ready
+    automation: tests/kut/epic-3-join-kutcom/us-3.1-join-nearby-kutcom.test.ts
+
+  - id: TC-3.1.07
+    story: US-3.1
+    type: Negative
+    priority: P1
+    scenario: Empty house number
+    description: Confirm with no house number is rejected.
+    preconditions: House Details (join mode) open.
+    data: Empty
+    steps: [Tap Confirm]
+    expected: '"House number is required" (drawn on screen, not exposed to automation: D-02). Stays on House Details.'
+    status: Ready
+    automation: tests/kut/epic-3-join-kutcom/us-3.1-join-nearby-kutcom.test.ts
+
+  - id: TC-3.1.08
+    creates: true
+    story: US-3.1
+    type: Negative
+    priority: P1
+    scenario: House number already taken in the Kutcom
+    description: Joining with a house number that already exists is rejected.
+    preconditions: New user on House Details of QA Lotus Residency, which already has house 12A.
+    data: '12A'
+    steps: [Type 12A, Tap Confirm]
+    expected: Error dialog (backend message; the app has a TODO to show "House already exists in this Kutcom."). Not joined.
+    status: Ready
+    automation: tests/kut/epic-3-join-kutcom/us-3.1-join-nearby-kutcom.test.ts
+
+  - id: TC-3.1.09
+    story: US-3.1
+    type: Negative
+    priority: P2
+    scenario: Back from House Details
+    description: System Back from House Details leaves without joining.
+    preconditions: House Details (join mode) open.
+    data: '-'
+    steps: [Press Back (twice if the keyboard is open)]
+    expected: Back on the nearby list. Not joined.
+    status: Ready
+    automation: tests/kut/epic-3-join-kutcom/us-3.1-join-nearby-kutcom.test.ts
+
+  - id: TC-3.1.10
+    story: US-3.1
+    type: Edge
+    priority: P2
+    scenario: House number of spaces only
+    description: Whitespace-only input is treated as empty.
+    preconditions: House Details (join mode) open.
+    data: '"   " (3 spaces)'
+    steps: [Type 3 spaces, Tap Confirm]
+    expected: '"House number is required". Stays on House Details.'
+    status: Ready
+    automation: tests/kut/epic-3-join-kutcom/us-3.1-join-nearby-kutcom.test.ts
+
+  - id: TC-3.1.11
+    story: US-3.1
+    type: Edge
+    priority: P3
+    scenario: Special characters and long house numbers
+    description: Character filter and length limit of the house number field.
+    preconditions: House Details (join mode) open.
+    data: 'A/12-#3@! ; 40-character string'
+    steps: [Type A/12-#3@!, Clear, Type 40 characters]
+    expected: '"@" and "!" filtered (A/12-#3 kept). 40 characters accepted today: no length limit (D-08).'
+    status: Ready
+    automation: tests/kut/epic-3-join-kutcom/us-3.1-join-nearby-kutcom.test.ts
+
+  - id: TC-3.1.12
+    creates: true
+    story: US-3.1
+    type: Edge
+    priority: P3
+    scenario: Same house number in a different case
+    description: Whether 12a is treated as a duplicate of 12A.
+    preconditions: New user on House Details of QA Lotus Residency.
+    data: '12a'
+    steps: [Type 12a, Tap Confirm]
+    expected: To be confirmed. Record actual behaviour first. (Running it joins if accepted, so it's manual.)
+    status: Manual
+    automation: ''
+
+  - id: TC-3.1.13
+    story: US-3.1
+    type: Negative
+    priority: P2
+    scenario: No Kutcoms in range
+    description: At a location with no Kutcoms the list is empty.
+    preconditions: Main test account on slot rules.
+    data: GPS Leh 34.1526, 77.5771
+    steps: [Set GPS to Leh, I Understand, Confirm location]
+    expected: '"No nearby Kutcoms found". No Join Kutcom buttons. Only "Create a New Kutcom".'
+    status: Ready
+    automation: tests/kut/epic-3-join-kutcom/us-3.1-join-nearby-kutcom.test.ts
+
+  - id: TC-3.1.14
+    story: US-3.1
+    type: Negative
+    priority: P3
+    scenario: Location search with no result
+    description: Searching a place that doesn't exist.
+    preconditions: Select Kutcom Location open.
+    data: zzqqxx123
+    steps: [Tap Search for a Location, Type zzqqxx123]
+    expected: '"No places found. Try a different search."'
+    status: Ready
+    automation: tests/kut/epic-3-join-kutcom/us-3.1-join-nearby-kutcom.test.ts
+
+  - id: TC-3.1.15
+    story: US-3.1
+    type: Negative
+    priority: P2
+    scenario: Own Kutcom not offered for joining
+    description: The creator doesn't see their own Kutcom in the nearby list.
+    preconditions: Main test account (owner of QA Lotus Residency) on the nearby list at the Kutcom's location.
+    data: '-'
+    steps: [Open nearby list, Check previews]
+    expected: QA Lotus Residency isn't listed (first listed Kutcom is ~10 km away). Partly covered by TC-3.1.02.
+    status: Ready
+    automation: tests/kut/epic-3-join-kutcom/us-3.1-join-nearby-kutcom.test.ts
+
+  - id: TC-3.1.16
+    story: US-3.1
+    type: Negative
+    priority: P2
+    scenario: Free slots full → free-limit dialog
+    description: A user with 3 Kutcoms trying to join a 4th sees the paid-slot dialog.
+    preconditions: A user with all 3 free slots filled.
+    data: '-'
+    steps: [☰ → Create/Join (or Buy Kutcom slot), Join a Kutcom]
+    expected: '"To join your 4th Kutcom, a paid Kutcom is required". Cancelling doesn''t join.'
+    status: Blocked
+    blockedReason: Needs a user with 3 Kutcoms (3 creates/joins per run). Run on demand.
+    automation: ''
+
+  - id: TC-3.1.17
+    creates: true
+    story: US-3.1
+    type: Edge
+    priority: P3
+    scenario: Double-tap Confirm
+    description: Two quick taps on Confirm must create only one house.
+    preconditions: New user on House Details with a valid number.
+    data: Unique house number
+    steps: [Tap Confirm twice quickly]
+    expected: Joined once. No duplicate error.
+    status: Manual
+    automation: ''
+
+  # ---------------- US-3.2 (needs an inviter = second user) ----------------
+  - &invite
+    id: TC-3.2.01
+    story: US-3.2
+    type: Positive
+    priority: P1
+    scenario: Invitee sees the pending invitation
+    description: After another user invites this number, Home shows the invitation.
+    preconditions: Another user invited this account's number.
+    data: Inviter account + invitee account
+    steps: [Log in as invitee, Look at Home]
+    expected: '"Pending Invitation" FAB / "You have a pending Kutcom invitation. Tap to view."'
+    status: Blocked
+    blockedReason: Needs two accounts (inviter and invitee). Allowed now if you approve a second number for it.
+    automation: ''
+  - { <<: *invite, id: TC-3.2.02, priority: P1, scenario: Invitations list, description: Tap Pending Invitation., steps: [Tap "Pending Invitation"], expected: '"Invitations" with a "Kutcom Invitation" card: "{inviter} invited you to join {kutcomCode}".' }
+  - { <<: *invite, id: TC-3.2.03, priority: P1, scenario: Accept → create household → joined, description: Accept and create a house., steps: [Click to View, Accept, Enter house number, Confirm, Get Started], expected: 'Welcome → Tuds tab of the inviter''s Kutcom.' }
+  - { <<: *invite, id: TC-3.2.04, priority: P3, scenario: Add a suggested Tud while accepting, description: Tud Suggestions on the household screen., steps: [Tap "Add to TudBook"], expected: Button changes to "Added". }
+  - { <<: *invite, id: TC-3.2.05, priority: P3, scenario: Inviter sees the acceptance, description: Inviter's view after acceptance., steps: [Log in as inviter], expected: Invitee shown as a member / accepted notice. }
+  - { <<: *invite, id: TC-3.2.06, type: Negative, priority: P2, scenario: Decline with a reason, description: Decline flow., steps: [Click to View, Decline, Pick a reason, Confirm], expected: '"Invitation declined". Card removed.' }
+  - { <<: *invite, id: TC-3.2.07, type: Negative, priority: P3, scenario: Cancel the decline dialog, description: Close the reason dialog., steps: [Decline, Close the dialog], expected: Invitation still pending. }
+  - { <<: *invite, id: TC-3.2.08, type: Negative, priority: P2, scenario: Report as spam, description: Spam flow., steps: [Click to View, Report, Confirm], expected: '"Invitation reported as spam". Card gone.' }
+  - { <<: *invite, id: TC-3.2.09, type: Negative, priority: P2, scenario: Accept then empty / taken house number, description: Household validation., steps: [Accept, Confirm empty, Confirm 12A], expected: Required / duplicate error. Not joined. }
+  - { <<: *invite, id: TC-3.2.10, type: Negative, priority: P2, scenario: Invitation withdrawn, description: Inviter cancels before the invitee opens it., steps: [Inviter cancels, Invitee opens it], expected: '"This invitation is no longer available."' }
+  - { <<: *invite, id: TC-3.2.11, type: Edge, priority: P3, scenario: Re-invite after decline, description: Inviter invites again., steps: [Inviter re-invites], expected: To be confirmed (new invitation, or "Invite Blocked"/"Already Invited"). }
+
+  # ---------------- US-3.3 ----------------
+  - &house
+    id: TC-3.3.01
+    story: US-3.3
+    type: Positive
+    priority: P1
+    scenario: Open a house invitation
+    description: House invitation details.
+    preconditions: A house owner invited this number to their house.
+    data: Owner account + invitee account
+    steps: [Invitations → "House Invitation" → Click to View]
+    expected: '"Your House Address" and "Your House Members are".'
+    status: Blocked
+    blockedReason: Needs two accounts (house owner and invitee).
+    automation: ''
+  - { <<: *house, id: TC-3.3.02, scenario: Accept a house invitation, description: Accept., steps: [Tap Accept, Continue], expected: '"House invitation accepted" → "Welcome to the …" → Home.' }
+  - { <<: *house, id: TC-3.3.03, type: Negative, priority: P2, scenario: Decline a house invitation, description: Decline., steps: [Tap Decline], expected: '"House invitation declined".' }
+  - { <<: *house, id: TC-3.3.04, type: Negative, priority: P2, scenario: Already in another house, description: Invitee already has a house., steps: [Open the invitation], expected: '"You need to quit your current House before joining the new House".' }
+  - { <<: *house, id: TC-3.3.05, type: Negative, priority: P3, scenario: Invitation no longer valid, description: Owner cancels first., steps: [Owner cancels, Invitee opens], expected: '"This invitation is no longer available."' }

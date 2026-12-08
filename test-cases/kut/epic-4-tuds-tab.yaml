@@ -1,0 +1,92 @@
+# Epic 4: Tuds tab and adding Tuds (USER_STORIES_MOBILEWRIGHT.md US-4.1 … US-4.6)
+module: Tuds Tab & Add Tud
+epic: E4
+app: KUT
+stories:
+  - { id: US-4.1, title: Navigate the Tuds tab, acceptance: 'Tuds tab shows the Kutcom app bar; ViewTuds / ComTuds / Favourites load; empty TudBook card; Kutcom switcher.' }
+  - { id: US-4.2, title: Add a Tud by number, acceptance: 'Add a Tud by mobile number, QR (camera/gallery) or contacts; duplicate, not-on-TudApp and restricted Tuds handled.' }
+  - { id: US-4.3, title: Add a Tud as a RecoTud, acceptance: 'A Tud not on TudApp can be added as a RecoTud.' }
+  - { id: US-4.4, title: Search Tuds, acceptance: 'Search Tuds & services with suggestions, empty states and recent searches.' }
+  - { id: US-4.5, title: Browse ComTuds and set a service notification, acceptance: 'Browse Popular Services, set/withdraw a service notification, view providers, sort.' }
+  - { id: US-4.6, title: MyTudBook and sharing with the house, acceptance: 'List MyTuds, share a Tud with the house (pending-ping warning), stop sharing.' }
+
+cases:
+  - &e4
+    id: TC-4.1.01
+    story: US-4.1
+    type: Positive
+    priority: P1
+    scenario: Tuds tab opens the Kutcom home
+    description: The bottom tab "Tuds" shows the user's Kutcom.
+    preconditions: Main test account logged in (member of QA Lotus Residency).
+    data: '-'
+    steps: [Tap the bottom tab "Tuds"]
+    expected: App bar shows the Kutcom name; "Favourites", "ViewTuds", "ComTuds" chips visible.
+    status: Ready
+    automation: ''
+  - { <<: *e4, id: TC-4.1.02, scenario: Sub-tab chips load their lists, description: Each chip opens its list., steps: [Tap "ViewTuds", Tap "ComTuds", Tap "Favourites"], expected: Each list loads without an error. }
+  - { <<: *e4, id: TC-4.1.03, priority: P2, type: Edge, scenario: Empty TudBook state, description: Account with no Tuds., preconditions: Main account with an empty TudBook., steps: [Open the Tuds tab], expected: '"Your TudBook is empty" / "Add a Tud to Ping and access services" with "Add a Tud".' }
+  - { <<: *e4, id: TC-4.1.04, priority: P2, scenario: Switch Kutcom, description: Kutcom switcher in the app bar., preconditions: A user in 2 Kutcoms., steps: [Tap the Kutcom switcher icon, '"Tap to Switch Kutcom"', Pick the other Kutcom], expected: The other Kutcom loads in the app bar., status: Blocked, blockedReason: 'Needs a user in 2 Kutcoms (new user that creates + joins); icon has no label (D-03).' }
+
+  - &e42
+    <<: *e4
+    id: TC-4.2.01
+    story: US-4.2
+    scenario: Open Add a Tud
+    description: Add a Tud entry points open the QR/number screen.
+    steps: ['Tap "Add a Tud" on the empty card (or kebab → "Add a Tud to MyTudBook")']
+    expected: '"Add a Tud to MyTudBook" with the QR camera and "Position the QR code within the frame".'
+  - { <<: *e42, id: TC-4.2.02, creates: true, scenario: Add a Tud by number (Tud on TudApp), description: Happy path for a registered Tud., preconditions: A Tud mobile number registered on TudApp., data: Tud mobile + name Ravi, steps: [Type the Tud mobile into "Add Tud to My Tud Book", Submit, 'Type "Ravi" into "TudName"', Tap "Add to MyTudBook"], expected: '"Successfully Added !" / "{tudName} {service} has been successfully added to your TudBook."', status: Blocked, blockedReason: Needs a Tud account registered on the TUD app (TUD app out of scope for now). }
+  - { <<: *e42, id: TC-4.2.03, creates: true, priority: P2, scenario: HouseChat and Sync Contact toggles, description: Optional toggles in the add popup., preconditions: As TC-4.2.02., steps: ['Toggle "Engage the Tud through HouseChat"', 'Toggle "Sync Contact to Phone & Share Phone Number with Tud"', Add], expected: Tud added with the chosen options., status: Blocked, blockedReason: Needs a Tud account on the TUD app. }
+  - { <<: *e42, id: TC-4.2.04, type: Negative, creates: true, scenario: Tud not on TudApp, description: Random number that isn't a Tud., data: Random 10-digit number, steps: [Type the number, Submit], expected: 'Options "Invite to TudApp", "Add as RecoTud", "Will add later".' }
+  - { <<: *e42, id: TC-4.2.05, type: Negative, priority: P2, scenario: Tud already in the book, description: Adding the same Tud twice., preconditions: Tud already in MyTudBook., steps: [Add the same number again], expected: '"Tud Already Exists !" with "Back" and "Try Another Tud".', status: Blocked, blockedReason: Needs a Tud account on the TUD app. }
+  - { <<: *e42, id: TC-4.2.06, type: Negative, priority: P3, scenario: Restricted Tud, description: Tud with restricted access., preconditions: A restricted Tud number., steps: [Add the restricted Tud], expected: '"The Tud you are trying to add has restricted access and is not open to the public."', status: Blocked, blockedReason: Needs a restricted Tud account. }
+  - { <<: *e42, id: TC-4.2.07, type: Negative, scenario: QR from a gallery image without a code, description: Scan an image that has no QR., data: test-assets/kutcom-avatar.jpg (no QR), steps: [Tap "Gallery", Pick the image], expected: '"No QR code found in the selected image".' }
+  - { <<: *e42, id: TC-4.2.08, creates: true, priority: P2, scenario: Add from contacts, description: Pick a Tud from the phone contacts., data: QA Tud Milkman (dummy contact), steps: [Tap the contact-book icon, Pick "QA Tud Milkman", Tap "Add a Tud to MyTudBook"], expected: Add flow continues (not on TudApp → invite / RecoTud options). }
+  - { <<: *e42, id: TC-4.2.09, type: Negative, priority: P2, scenario: Invalid Tud number, description: Short or malformed number., data: '12345; 0000000000', steps: [Type the value, Submit], expected: Not accepted; no add popup. }
+  - { <<: *e42, id: TC-4.2.10, type: Negative, priority: P2, scenario: Empty Tud name, description: Add popup without a name., preconditions: As TC-4.2.02., steps: [Leave TudName empty, Tap "Add to MyTudBook"], expected: Validation error; not added., status: Blocked, blockedReason: Needs a Tud account on the TUD app. }
+
+  - { <<: *e4, id: TC-4.3.01, story: US-4.3, creates: true, scenario: Add as RecoTud, description: Add a non-TudApp number as a RecoTud., preconditions: TC-4.2.04 options shown., steps: [Tap "Add as RecoTud", Fill the fields, Tap "Add as RecoTud"], expected: '"{tudName} has been added to your TudBook as a RecoTud…"' }
+  - { <<: *e4, id: TC-4.3.02, story: US-4.3, type: Negative, priority: P2, scenario: RecoTud form validation, description: Submit with required fields empty., preconditions: RecoTud form open., steps: [Tap "Add as RecoTud" with empty fields], expected: Validation errors; not added. }
+
+  - &e44
+    <<: *e4
+    id: TC-4.4.01
+    story: US-4.4
+    scenario: Search with results
+    description: Search for a service.
+    data: plumber
+    steps: [Tap the search icon, 'Type "plumber" into "Search Tuds & Services..."']
+    expected: '"Suggestions" and/or "Tuds" sections shown.'
+  - { <<: *e44, id: TC-4.4.02, type: Negative, priority: P2, scenario: Search with no results, description: Nonsense query., data: zzqqxx, expected: '"No services found" / "No Tuds found".' }
+  - { <<: *e44, id: TC-4.4.03, priority: P3, scenario: Recent searches, description: Reopen search after searching., steps: [Search "plumber", Close search, Reopen search], expected: '"Recent Searches" lists "plumber".' }
+
+  - &e45
+    <<: *e4
+    id: TC-4.5.01
+    story: US-4.5
+    scenario: Popular services
+    description: ComTuds landing.
+    steps: [Tap "ComTuds"]
+    expected: '"Popular Services" shown.'
+  - { <<: *e45, id: TC-4.5.02, scenario: Category → service details, description: Drill into a service., steps: [Tap "View all", Pick a category, Pick a service], expected: Service details with providers. }
+  - { <<: *e45, id: TC-4.5.03, creates: true, scenario: Set a service notification, description: Subscribe to a service., steps: [Tap "Set Service Notification", '"Do you wish to proceed?" → "Set Service Notification"'], expected: '"Your Ping in {serviceName} has been shared."' }
+  - { <<: *e45, id: TC-4.5.04, priority: P2, scenario: Withdraw the service notification, description: Undo TC-4.5.03., steps: [Tap "Withdraw Service Notification", Tap "Withdraw Service Notifications"], expected: '"Your Ping in {serviceName} has been withdrawn."' }
+  - { <<: *e45, id: TC-4.5.05, priority: P3, type: Negative, scenario: Cancel the service notification dialog, description: Dismiss "Do you wish to proceed?"., steps: [Tap "Set Service Notification", Cancel the dialog], expected: No notification set. }
+  - { <<: *e45, id: TC-4.5.06, priority: P3, scenario: Provider details / chat, description: Provider actions., preconditions: A service with at least one provider., steps: [Tap "View Details" on a provider, Back, Tap "Click to Chat"], expected: Tud details opens; chat opens. }
+  - { <<: *e45, id: TC-4.5.07, priority: P3, scenario: Sort providers, description: Rating / Popularity sort., steps: [Tap "Rating", Tap "Popularity"], expected: List re-sorted each time. }
+
+  - &e46
+    <<: *e4
+    id: TC-4.6.01
+    story: US-4.6
+    scenario: MyTudBook list
+    description: My Tuds under ViewTuds.
+    preconditions: Main account with at least one Tud in MyTudBook.
+    steps: [Tap "ViewTuds", Tap "MyTudBook"]
+    expected: List of my Tuds ("MyTuds").
+    status: Blocked
+    blockedReason: Needs a Tud in MyTudBook (Tud account on the TUD app).
+  - { <<: *e46, id: TC-4.6.02, creates: true, scenario: Share a Tud with the house, description: Share action., steps: [Tap "Share Tud", '"Do you want to share  your Tud with House" → "Share"'], expected: Tud shared with the house (HTuds). }
+  - { <<: *e46, id: TC-4.6.03, type: Edge, priority: P2, scenario: Share with a pending ping, description: Sharing withdraws a pending ping., preconditions: A pending ping on the Tud., steps: [Share the Tud], expected: '"You have a pending ping on this Tud. Sharing it with your house will withdraw that ping…" → Yes/No.' }
+  - { <<: *e46, id: TC-4.6.04, priority: P2, scenario: Stop sharing, description: Undo sharing., steps: [Tap "Stop sharing"], expected: Tud no longer shared. }

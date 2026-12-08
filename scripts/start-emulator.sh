@@ -22,7 +22,7 @@ if [ -z "$AVD" ]; then
 fi
 
 echo "▶ Starting emulator: $AVD"
-nohup "$EMULATOR" -avd "$AVD" -no-snapshot-save -no-boot-anim -netdelay none -netspeed full \
+nohup "$EMULATOR" -avd "$AVD" -no-snapshot-load -no-snapshot-save -no-boot-anim -netdelay none -netspeed full \
   > "${TMPDIR:-/tmp}/emulator-$AVD.log" 2>&1 &
 
 "$ADB" wait-for-device

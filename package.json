@@ -14,13 +14,20 @@
     "doctor": "mobilewright doctor",
     "inspect": "mobilewright inspect",
     "codegen": "mobilewright codegen",
-    "test": "npm run boot && mobilewright test",
+    "test": "npm run emulator && mobilewright test --project=android",
     "test:android": "npm run emulator && mobilewright test --project=android",
     "test:ios": "npm run simulator && mobilewright test --project=ios",
-    "test:smoke": "npm run boot && mobilewright test tests/smoke",
-    "test:e2e": "npm run boot && mobilewright test tests/e2e",
+    "test:smoke": "npm run emulator && mobilewright test --project=android tests/kut/smoke",
     "report": "mobilewright show-report",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:module": "npm run emulator && mobilewright test --project=android",
+    "test:case": "mobilewright test --project=android -g",
+    "test:regression": "npm run emulator && mobilewright test --project=android --grep @regression",
+    "excel": "tsx scripts/excel.ts",
+    "excel:update": "tsx scripts/excel.ts --update",
+    "test:l10n": "npm run emulator && mobilewright test tests/kut/multilingual --project='android-*'",
+    "test:ios:smoke": "npm run simulator && mobilewright test --project=ios tests/kut/smoke",
+    "test:ios:l10n": "npm run simulator && mobilewright test tests/kut/multilingual --project='ios-*'"
   },
   "dependencies": {
     "@mobilewright/test": "^1.0.1",
@@ -28,6 +35,9 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
-    "typescript": "^7.0.2"
+    "exceljs": "^4.4.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "yaml": "^2.9.1"
   }
 }

@@ -1,0 +1,96 @@
+[
+  {
+    "id": "RUN-202612071124",
+    "date": "2026-12-07T11:24:10.915Z",
+    "summary": {
+      "Passed": 9,
+      "Not Run": 3
+    },
+    "cases": {
+      "TC-3.1.01": {
+        "status": "Passed",
+        "actual": "As expected",
+        "screenshot": "",
+        "duration": 162,
+        "project": "android"
+      },
+      "TC-3.1.02": {
+        "status": "Passed",
+        "actual": "As expected",
+        "screenshot": "",
+        "duration": 162,
+        "project": "android"
+      },
+      "TC-3.1.06": {
+        "status": "Passed",
+        "actual": "As expected",
+        "screenshot": "",
+        "duration": 162,
+        "project": "android"
+      },
+      "TC-3.1.07": {
+        "status": "Passed",
+        "actual": "As expected",
+        "screenshot": "",
+        "duration": 197,
+        "project": "android"
+      },
+      "TC-3.1.10": {
+        "status": "Passed",
+        "actual": "As expected",
+        "screenshot": "",
+        "duration": 197,
+        "project": "android"
+      },
+      "TC-3.1.11": {
+        "status": "Passed",
+        "actual": "As expected",
+        "screenshot": "",
+        "duration": 197,
+        "project": "android"
+      },
+      "TC-3.1.09": {
+        "status": "Passed",
+        "actual": "As expected",
+        "screenshot": "",
+        "duration": 197,
+        "project": "android"
+      },
+      "TC-3.1.14": {
+        "status": "Passed",
+        "actual": "As expected",
+        "screenshot": "",
+        "duration": 74,
+        "project": "android"
+      },
+      "TC-3.1.13": {
+        "status": "Passed",
+        "actual": "As expected",
+        "screenshot": "",
+        "duration": 70,
+        "project": "android"
+      },
+      "TC-3.1.08": {
+        "status": "Not Run",
+        "actual": "Not executed: setup failed (RpcError: read from daemon: read frame: read unix ->/Users/rakesh/.mobilecli/daemon.sock: i/o timeout)",
+        "screenshot": "",
+        "duration": 180,
+        "project": "android"
+      },
+      "TC-3.1.03": {
+        "status": "Not Run",
+        "actual": "Not executed: setup failed (RpcError: read from daemon: read frame: read unix ->/Users/rakesh/.mobilecli/daemon.sock: i/o timeout)",
+        "screenshot": "",
+        "duration": 180,
+        "project": "android"
+      },
+      "TC-3.1.04": {
+        "status": "Not Run",
+        "actual": "Not executed: setup failed (RpcError: read from daemon: read frame: read unix ->/Users/rakesh/.mobilecli/daemon.sock: i/o timeout)",
+        "screenshot": "",
+        "duration": 180,
+        "project": "android"
+      }
+    }
+  }
+]

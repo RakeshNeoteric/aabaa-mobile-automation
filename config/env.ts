@@ -71,7 +71,7 @@ export const env = {
   ios,
   isCI: !!process.env.CI,
   testUser: {
-    email: process.env.TEST_USER_EMAIL ?? '',
-    password: process.env.TEST_USER_PASSWORD ?? '',
+    phone: process.env.TEST_USER_PHONE ?? '',
+    otp: process.env.TEST_USER_OTP ?? '',
   },
 };

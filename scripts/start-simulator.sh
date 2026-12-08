@@ -5,10 +5,18 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 [ -f .env ] && set -a && . ./.env && set +a
 
+APP="${IOS_APP_PATH:-apps/Runner.app}"
+if [ ! -d "$APP" ] && [ -z "${IOS_BUNDLE_ID:-}" ]; then
+  echo "✗ No iOS app build found at $APP" >&2
+  echo "  Copy the iOS simulator build there (a .app folder, not an .ipa), e.g.:" >&2
+  echo "    cp -R /path/to/Runner.app apps/Runner.app" >&2
+  exit 1
+fi
+
 if xcrun simctl list devices booted | grep -q "(Booted)"; then
   echo "✓ Simulator already booted:"
   xcrun simctl list devices booted | grep "(Booted)"
-  open -a Simulator
+  open -a Simulator 2>/dev/null || open -a "$(xcode-select -p)/../Applications/DeviceHub.app" 2>/dev/null || echo "  (no Simulator / Device Hub app found: running headless, tests are unaffected)"
   exit 0
 fi
 
@@ -21,6 +29,6 @@ fi
 
 echo "▶ Booting simulator $UDID"
 xcrun simctl boot "$UDID"
-open -a Simulator
+open -a Simulator 2>/dev/null || open -a "$(xcode-select -p)/../Applications/DeviceHub.app" 2>/dev/null || echo "  (no Simulator / Device Hub app found: running headless, tests are unaffected)"
 xcrun simctl bootstatus "$UDID" -b > /dev/null
 echo "✓ Simulator ready"
