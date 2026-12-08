@@ -21,11 +21,11 @@ export class TudsTabPage extends BasePage {
   /** Step through the tutorial if it shows. Returns the number of term cards seen. */
   async completeTutorialIfShown(): Promise<number> {
     if (!(await this.isShown(this.tutorialTitle, 6_000))) return 0;
+    // Count "Next" taps until the last card ("Got it!"). The "N of 3" label isn't exposed on iOS.
     let cards = 0;
-    while (await this.isShown(this.tutorialStep, 2_000)) {
+    while (cards < 6 && (await this.isShown(this.tutorialNext, 2_000)) && !(await this.isShown(this.gotIt, 300))) {
       cards++;
       await this.tutorialNext.tap();
-      if (cards > 5) break; // safety
     }
     await expect(this.tutorialDone).toBeVisible();
     await this.gotIt.tap();

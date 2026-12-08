@@ -22,8 +22,18 @@ export class OtpPage extends BasePage {
     await expect(this.boxes).toHaveCount(4);
   }
 
+  /**
+   * One digit per box. Typing the whole code into box 1 relies on auto-advance, which drops a
+   * digit on iOS (focus moves while keys are still arriving). Longer values (e.g. "11112") type
+   * the extra characters into the last box, so max-length checks still work.
+   */
   async enterOtp(otp: string) {
-    await this.boxes.nth(0).fill(otp, { mask: true });
+    const chars = [...otp];
+    for (let i = 0; i < chars.length; i++) {
+      const box = this.boxes.nth(Math.min(i, 3));
+      await box.fill(i < 3 ? chars[i] : chars.slice(3).join(''), { mask: true });
+      if (i >= 3) break;
+    }
   }
 
   async verify(otp: string) {

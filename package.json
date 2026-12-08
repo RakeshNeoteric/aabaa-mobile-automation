@@ -27,7 +27,10 @@
     "excel:update": "tsx scripts/excel.ts --update",
     "test:l10n": "npm run emulator && mobilewright test tests/kut/multilingual --project='android-*'",
     "test:ios:smoke": "npm run simulator && mobilewright test --project=ios tests/kut/smoke",
-    "test:ios:l10n": "npm run simulator && mobilewright test tests/kut/multilingual --project='ios-*'"
+    "test:ios:l10n": "npm run simulator && mobilewright test tests/kut/multilingual --project='ios-*'",
+    "test:signup": "npm run emulator && mobilewright test --project=android tests/kut/flows/01-new-user-signup.test.ts",
+    "test:ios:signup": "npm run simulator && mobilewright test --project=ios tests/kut/flows/01-new-user-signup.test.ts",
+    "excel:signup": "tsx scripts/signup-results.ts"
   },
   "dependencies": {
     "@mobilewright/test": "^1.0.1",
